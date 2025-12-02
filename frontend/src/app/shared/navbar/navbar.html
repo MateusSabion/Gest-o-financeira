@@ -1,0 +1,50 @@
+<nav class="w-full bg-white border-b">
+  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <span class="font-bold text-xl text-slate-900">Controle simples e seguro do seu dinheiro</span>
+      <span class="hidden md:inline text-sm text-slate-500"></span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a routerLink="/" routerLinkActive="active" (click)="goTo('/')" class="hidden md:inline-block px-3 py-2 rounded hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer">Início</a>
+      
+      <ng-container *ngIf="!isLoggedIn()">
+        <a routerLink="/register" routerLinkActive="active" (click)="goTo('register')" class="hidden md:inline-block px-3 py-2 rounded hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer">Criar conta</a>
+        <a routerLink="/login" routerLinkActive="active" (click)="goTo('login')" class="hidden md:inline-block px-3 py-2 rounded hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer">Entrar</a>
+      </ng-container>
+
+      <ng-container *ngIf="isLoggedIn()">
+        <a routerLink="/dashboard" routerLinkActive="active" (click)="goTo('dashboard')" class="hidden md:inline-block px-3 py-2 rounded hover:bg-slate-100 text-slate-700 font-medium transition cursor-pointer">Dashboard</a>
+        <button (click)="logout()" class="hidden md:inline-block px-3 py-2 rounded bg-rose-500 text-white hover:bg-rose-600 font-medium transition cursor-pointer">Sair</button>
+      </ng-container>
+
+      <a routerLink="/register" class="ml-4 inline-block px-4 py-2 bg-slate-900 text-white rounded-md text-sm font-medium hidden md:inline-block" (click)="goTo('register')">Comece grátis</a>
+
+      <!-- Botão de menu mobile -->
+      <button (click)="toggleMenu()" class="md:hidden p-2 rounded hover:bg-slate-100 focus:outline-none" aria-label="Abrir menu">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Menu mobile (exibido em telas pequenas) -->
+<div *ngIf="menuOpen" class="md:hidden bg-white border-b">
+  <div class="px-6 py-4 flex flex-col gap-2">
+    <a routerLink="/" (click)="goTo('/')" class="block px-3 py-2 rounded hover:bg-slate-100 text-slate-700 font-medium">Início</a>
+
+    <ng-container *ngIf="!isLoggedIn()">
+      <a routerLink="/register" (click)="goTo('register')" class="block px-3 py-2 rounded hover:bg-slate-100 text-slate-700 font-medium">Criar conta</a>
+      <a routerLink="/login" (click)="goTo('login')" class="block px-3 py-2 rounded hover:bg-slate-100 text-slate-700 font-medium">Entrar</a>
+    </ng-container>
+
+    <ng-container *ngIf="isLoggedIn()">
+      <a routerLink="/dashboard" (click)="goTo('dashboard')" class="block px-3 py-2 rounded hover:bg-slate-100 text-slate-700 font-medium">Dashboard</a>
+      <button (click)="logout()" class="block w-full text-left px-3 py-2 rounded bg-rose-500 text-white hover:bg-rose-600 font-medium">Sair</button>
+    </ng-container>
+
+    <a routerLink="/register" (click)="goTo('register')" class="block mt-2 px-3 py-2 bg-slate-900 text-white rounded-md text-sm font-medium">Comece grátis</a>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+<div class="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-6">
+  <form class="w-full max-w-md bg-white rounded-lg shadow p-6 flex flex-col gap-4" (ngSubmit)="onSubmit()" autocomplete="off">
+    <h1 class="text-2xl font-bold text-slate-900 mb-2 text-center">Entrar</h1>
+    <input class="border border-slate-200 rounded p-3" type="text" placeholder="E-mail" [(ngModel)]="login" name="login" required>
+    <input class="border border-slate-200 rounded p-3" type="password" placeholder="Senha" [(ngModel)]="password" name="password" required>
+    <button class="w-full bg-slate-900 text-white py-3 rounded-lg font-bold text-lg shadow hover:bg-slate-800 transition" type="submit" [disabled]="loading">{{ loading ? 'Entrando...' : 'Entrar' }}</button>
+    <button class="w-full bg-white text-slate-900 border border-slate-200 py-3 rounded-lg font-bold text-lg shadow hover:bg-slate-50 transition" type="button" (click)="router.navigate(['/register'])">Criar conta</button>
+    <div *ngIf="error" class="text-rose-500 text-center">{{ error }}</div>
+  </form>
+</div>

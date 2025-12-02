@@ -1,0 +1,13 @@
+/* Fonte padrão deve vir antes de qualquer outra regra */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base global guiada pelo Tailwind (sem cores fixas em hex) */
+@layer base {
+  html { @apply font-sans text-neutral-dark; }
+  body { @apply bg-neutral-light; }
+  a { @apply font-medium no-underline; }
+}

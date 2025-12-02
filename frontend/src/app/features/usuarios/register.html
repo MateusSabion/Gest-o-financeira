@@ -1,0 +1,13 @@
+<div class="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-6">
+  <form class="w-full max-w-md bg-white rounded-lg shadow p-6 flex flex-col gap-4" (ngSubmit)="onSubmit()" autocomplete="off">
+    <h1 class="text-2xl font-bold text-slate-900 mb-2 text-center">Criar Conta</h1>
+    <input class="border border-slate-200 rounded p-3" type="text" placeholder="Nome completo" [(ngModel)]="nome" name="nome" required>
+    <input class="border border-slate-200 rounded p-3" type="email" placeholder="E-mail" [(ngModel)]="email" name="email" required>
+    <input class="border border-slate-200 rounded p-3" type="text" placeholder="CPF" [(ngModel)]="cpf" name="cpf" required>
+    <input class="border border-slate-200 rounded p-3" type="password" placeholder="Senha" [(ngModel)]="senha" name="senha" required>
+    <button class="w-full bg-slate-900 text-white py-3 rounded-lg font-bold text-lg shadow hover:bg-slate-800 transition" type="submit" [disabled]="loading">{{ loading ? 'Registrando...' : 'Cadastrar-se' }}</button>
+    <button class="w-full bg-white text-slate-900 border border-slate-200 py-3 rounded-lg font-bold text-lg shadow hover:bg-slate-50 transition" type="button" (click)="router.navigate(['/login'])">Já tenho conta</button>
+    <div *ngIf="error" class="text-rose-500 text-center">{{ error }}</div>
+    <div *ngIf="success" class="text-emerald-600 text-center">Usuário cadastrado com sucesso! Redirecionando...</div>
+  </form>
+</div>

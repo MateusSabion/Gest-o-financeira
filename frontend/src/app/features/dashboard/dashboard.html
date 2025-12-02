@@ -1,0 +1,236 @@
+<div class="min-h-screen bg-neutral-light flex flex-col items-center p-4">
+  <div class="max-w-6xl mx-auto px-6 mb-8">
+    <header class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+      <div class="flex-1">
+        <h1 class="text-3xl font-bold text-slate-900 mb-1">Resumo Financeiro Pessoal</h1>
+        <p class="text-slate-600">Visão consolidada do seu saldo, contas e movimentações recentes. Use os botões para adicionar transações ou editar seu perfil.</p>
+        <div *ngIf="usuarioError" class="text-rose-500 text-sm mt-2">{{ usuarioError }}</div>
+
+  <!-- Ações principais (posicionadas abaixo do título para maior visibilidade) -->
+  <div class="mt-4 mb-6 flex flex-wrap items-center gap-2 justify-center w-full">
+    <button (click)="onShowUser()" class="bg-white border border-slate-200 text-slate-800 px-3 py-1.5 rounded-full text-sm font-medium hover:shadow transition">Meu Perfil</button>
+    <button (click)="onShowNewTransaction()" class="bg-primary text-white px-3 py-1.5 rounded-full text-sm font-semibold shadow-sm hover:bg-primary-dark transition">Nova Transação</button>
+    <button (click)="onConfirmDeleteAccount()" class="text-rose-600 border border-rose-200 bg-white px-3 py-1.5 rounded-md text-sm hover:bg-rose-50 transition">Excluir conta</button>
+    
+    <!-- <button (click)="clearFiltros()" class="bg-white border border-slate-200 text-slate-700 px-3 py-1.5 rounded-full text-sm hover:bg-slate-50 transition">Limpar filtros</button> -->
+  
+  </div>
+  <!-- Botão de excluir abaixo do card Visão geral (centralizado em mobile, alinhado à esquerda em md) -->
+    
+        <!-- Botão de excluir abaixo do card Visão geral (fica na segunda linha, coluna 1) -->
+    
+      </div>
+    </header>
+        <!-- demo card (moved into main columns) -->
+      <div *ngIf="showUser" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow p-6 w-full max-w-md text-black">
+          <ng-container *ngIf="usuarioLoading; else conteudoUsuario">
+            <div class="text-center py-6">Carregando dados do usuário…</div>
+          </ng-container>
+          <ng-template #conteudoUsuario>
+            <ng-container *ngIf="usuario && editUsuario; else erroUsuario">
+              <form (ngSubmit)="onSaveEdit()" autocomplete="off">
+                <span class="font-bold">Usuário logado</span>
+                <div class="mt-4">
+                  <label class="block font-medium">Nome:</label>
+                  <input class="border rounded p-2 w-full" [(ngModel)]="editUsuario!.nome" name="nome" [disabled]="!editMode" required>
+                </div>
+                <div class="mt-4">
+                  <label class="block font-medium">Email:</label>
+                  <input class="border rounded p-2 w-full" [(ngModel)]="editUsuario!.email" name="email" [disabled]="!editMode" required>
+                </div>
+                <div class="mt-4">
+                  <label class="block font-medium">CPF:</label>
+                  <input class="border rounded p-2 w-full" [(ngModel)]="editUsuario!.cpf" name="cpf" [disabled]="!editMode" required>
+                </div>
+                <div class="mt-4">
+                  <label class="block font-medium">Senha:</label>
+                  <input class="border rounded p-2 w-full" [(ngModel)]="editUsuario!.senha" name="senha" type="password" [disabled]="!editMode" [required]="editMode">
+                </div>
+                <div class="flex justify-between gap-4 mt-6">
+                  <button type="button" (click)="onEditUser()" *ngIf="!editMode" class="bg-yellow-500 text-white px-4 py-2 rounded font-bold hover:bg-yellow-600 transition">Alterar</button>
+                  <button type="submit" *ngIf="editMode" class="bg-success text-white px-4 py-2 rounded font-bold hover:bg-success-dark transition">Salvar Alterações</button>
+                  <button type="button" (click)="onCloseUser()" class="bg-neutral text-white px-4 py-2 rounded font-bold hover:bg-neutral-dark transition">Fechar</button>
+                </div>
+              </form>
+            </ng-container>
+            <ng-template #erroUsuario>
+              <div class="flex flex-col gap-4">
+                <div class="text-danger" *ngIf="usuarioError">{{ usuarioError }}</div>
+                <div class="text-neutral-dark">Não foi possível carregar os dados do usuário.</div>
+                <div class="flex justify-end gap-2">
+                  <button type="button" (click)="loadUser()" class="bg-primary text-white px-4 py-2 rounded font-bold hover:bg-primary-light transition">Tentar novamente</button>
+                  <button type="button" (click)="onCloseUser()" class="bg-neutral text-white px-4 py-2 rounded font-bold hover:bg-neutral-dark transition">Fechar</button>
+                </div>
+              </div>
+            </ng-template>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Modal para confirmação de exclusão da conta -->
+      <div *ngIf="showDeleteAccountModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow p-6 w-full max-w-md text-black">
+          <form (ngSubmit)="onDeleteAccount()" autocomplete="off">
+            <h2 class="text-lg font-bold text-danger">Confirmar Exclusão da Conta</h2>
+            <p class="mt-4">Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita.</p>
+            <div class="mt-4">
+              <label class="block font-medium">Senha:</label>
+              <input class="border rounded p-2 w-full" [(ngModel)]="deleteAccountPassword" name="deleteAccountPassword" type="password" required>
+            </div>
+            <div class="flex justify-between gap-4 mt-6">
+              <button type="submit" class="bg-danger text-white px-4 py-2 rounded font-bold hover:bg-danger-dark transition">Confirmar</button>
+              <button type="button" (click)="onCancelDeleteAccount()" class="bg-neutral text-white px-4 py-2 rounded font-bold hover:bg-neutral-dark transition">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Modal Nova Transação -->
+      <div *ngIf="showNewTransacaoModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow p-6 w-full max-w-md text-black">
+          <form (ngSubmit)="onSubmitNewTransaction()" autocomplete="off">
+            <h2 class="text-lg font-bold text-primary">Nova Transação</h2>
+            <div class="mt-4">
+              <label class="block font-medium">Tipo</label>
+              <select class="border rounded p-2 w-full" [(ngModel)]="newTransacao.tipo" name="tipo" required>
+                <option value="ENTRADA">Entrada</option>
+                <option value="SAIDA">Saída</option>
+              </select>
+            </div>
+            <div class="mt-4">
+              <label class="block font-medium">Valor</label>
+              <input class="border rounded p-2 w-full" type="number" min="0" step="0.01" [(ngModel)]="newTransacao.valor" name="valor" required>
+            </div>
+            <div class="mt-4">
+              <label class="block font-medium">Data</label>
+              <input class="border rounded p-2 w-full" type="datetime-local" [(ngModel)]="newTransacaoDataLocal" name="data">
+              <p class="text-xs text-neutral-dark mt-1">Se vazio, usa a data/hora atual.</p>
+            </div>
+            <div class="mt-4">
+              <label class="block font-medium">Descrição</label>
+              <input class="border rounded p-2 w-full" type="text" [(ngModel)]="newTransacao.descricao" name="descricao">
+            </div>
+            <div class="flex justify-between gap-4 mt-6">
+              <button type="submit" [disabled]="savingNewTransacao" class="bg-success text-white px-4 py-2 rounded font-bold hover:bg-success-dark transition disabled:opacity-60 disabled:cursor-not-allowed">Salvar</button>
+              <button type="button" (click)="onCancelNewTransaction()" class="bg-neutral text-white px-4 py-2 rounded font-bold hover:bg-neutral-dark transition">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+  <main class="w-full max-w-4xl mx-auto flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+    <!-- Card Gráfico: Demonstração rápida (substitui Saldo Atual) -->
+    <section class="col-span-1 md:col-span-1 bg-white rounded-2xl p-6 shadow-lg">
+      <h3 class="text-lg font-semibold text-slate-900">Visão geral</h3>
+      <div class="mt-4 grid grid-cols-2 gap-4">
+        <div class="p-4 bg-slate-50 rounded">
+          <div class="text-sm text-slate-500">Saldo disponível</div>
+          <div class="text-2xl font-bold text-slate-800">R$ {{ saldo | number:'1.2-2' }}</div>
+        </div>
+        <div class="p-4 bg-slate-50 rounded">
+          <div class="text-sm text-slate-500">Variação (últimos {{ chartDays }} dias)</div>
+          <div class="text-2xl font-bold text-emerald-600">R$ {{ chartNet | number:'1.2-2' }}</div>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <!-- Gráfico simples de entradas/saídas (SVG sparklines) -->
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex gap-2 items-center text-sm text-slate-600">
+              <button (click)="updateChartData(7)" class="px-3 py-1 rounded-full bg-neutral text-slate-800 text-sm hover:bg-neutral-100">7d</button>
+              <button (click)="updateChartData(30)" class="px-3 py-1 rounded-full bg-neutral text-slate-800 text-sm hover:bg-neutral-100">30d</button>
+              <button (click)="updateChartData(90)" class="px-3 py-1 rounded-full bg-neutral text-slate-800 text-sm hover:bg-neutral-100">90d</button>
+            </div>
+            <div class="text-xs text-slate-500">Período selecionado: {{ chartDays }} dias</div>
+        </div>
+
+        <div class="mt-3">
+          <svg width="100%" viewBox="0 0 320 64" preserveAspectRatio="none" class="w-full h-16">
+            <defs>
+              <linearGradient id="gEntradas" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="gSaidas" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#EF4444" stop-opacity="0.25" />
+                <stop offset="100%" stop-color="#EF4444" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <!-- área entradas (preenchimento) -->
+            <polyline fill="url(#gEntradas)" stroke="none" [attr.points]="chartPolylineEntradas + ' 320,64 0,64'"></polyline>
+            <!-- linha entradas -->
+            <polyline fill="none" stroke="#10B981" stroke-width="2" [attr.points]="chartPolylineEntradas"></polyline>
+            <!-- linha saídas -->
+            <polyline fill="none" stroke="#EF4444" stroke-width="2" [attr.points]="chartPolylineSaidas"></polyline>
+          </svg>
+          <div class="mt-2 flex items-center gap-4 text-xs text-slate-600">
+            <span class="flex items-center gap-2"><span class="w-3 h-3 bg-emerald-500 rounded-full inline-block"></span> Entradas</span>
+            <span class="flex items-center gap-2"><span class="w-3 h-3 bg-rose-500 rounded-full inline-block"></span> Saídas</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+  <!-- Card Lançamentos -->
+    <section class="col-span-1 bg-white rounded-2xl p-6 shadow-lg flex flex-col">
+      <h2 class="text-xl font-semibold mb-4 text-primary">{{ (filterTipo !== 'TODOS' || filterDia) ? 'Movimentações' : 'Últimas Movimentações' }}</h2>
+      <!-- Filtros (Toolbar) -->
+      <div class="flex flex-nowrap items-center gap-2 mb-4 bg-neutral-light/50 border border-neutral-light rounded-lg p-2 overflow-hidden whitespace-nowrap" role="region" aria-labelledby="filtros-title">
+        <span id="filtros-title" class="inline-block text-[11px] font-semibold text-primary bg-primary/10 border border-primary/20 rounded-full px-2 py-0.5 shrink-0">Filtros</span>
+        <div class="flex flex-col items-start shrink-0">
+          <label for="f-tipo" class="text-[10px] leading-none text-neutral-dark mb-0.5">Tipo</label>
+          <select id="f-tipo" class="h-8 border rounded px-1.5 text-sm w-24 shrink-0" [(ngModel)]="filterTipo" (change)="onFiltroChange()">
+            <option value="TODOS">Todos</option>
+            <option value="ENTRADA">Entrada</option>
+            <option value="SAIDA">Saída</option>
+          </select>
+        </div>
+        <div class="flex flex-col items-start shrink-0">
+          <label for="f-dia" class="text-[10px] leading-none text-neutral-dark mb-0.5">Data</label>
+          <input id="f-dia" type="date" class="h-8 border rounded px-1.5 text-sm w-32 shrink-0" [(ngModel)]="filterDia" (change)="onFiltroChange()" placeholder="dd/mm/aaaa" title="Filtrar por dia específico" />
+        </div>
+        <button class="ml-auto h-8 bg-white border border-slate-200 text-slate-700 px-3 text-sm rounded-full hover:bg-slate-50 transition shrink-0" (click)="clearFiltros()">Limpar filtros</button>
+      </div>
+      <ul class="flex flex-col gap-3" *ngIf="lancamentos.length; else semLancamentos">
+        <li *ngFor="let l of lancamentos" class="flex justify-between items-center border-b border-neutral-light pb-2">
+          <div class="flex flex-col">
+            <span class="font-medium">{{ l.descricao || (l.tipo === 'ENTRADA' ? 'Entrada' : 'Saída') }}</span>
+            <span class="text-xs text-neutral-dark" *ngIf="l.dataObj">{{ l.dataObj | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <span [ngClass]="l.tipo === 'ENTRADA' ? 'text-success' : 'text-danger'" class="font-bold">{{ l.tipo === 'ENTRADA' ? '+' : '-' }}R$ {{ l.valor | number:'1.2-2' }}</span>
+        </li>
+      </ul>
+      <ng-template #semLancamentos>
+        <p class="text-neutral-dark">Nenhum lançamento encontrado.</p>
+      </ng-template>
+    </section>
+
+    
+
+  </main>
+</div>
+<!-- <div class="p-4 max-w-md mx-auto">
+  <h1 class="text-2xl font-bold text-primary mb-4">Resumo Financeiro</h1>
+  <div class="bg-primary-light text-white rounded-lg p-4 mb-4 flex flex-col items-center shadow">
+    <span class="text-lg">Saldo Atual</span>
+    <span class="text-3xl font-bold">R$ {{ saldo | number:'1.2-2' }}</span>
+  </div>
+  <div class="mb-4">
+    <h2 class="text-lg font-semibold mb-2">Contas</h2>
+    <ul class="flex flex-col gap-2">
+      <li *ngFor="let conta of contas" class="bg-neutral-light rounded p-2 flex justify-between items-center">
+        <span>{{ conta.nome }}</span>
+        <span class="font-bold">R$ {{ conta.saldo | number:'1.2-2' }}</span>
+      </li>
+    </ul>
+  </div>
+  <div>
+    <h2 class="text-lg font-semibold mb-2">Últimos Lançamentos</h2>
+    <ul class="flex flex-col gap-2">
+      <li *ngFor="let lanc of lancamentos" class="bg-white rounded p-2 flex justify-between items-center shadow text-neutral-dark">
+        <span>{{ lanc.descricao }}</span>
+  <span [ngClass]="lanc.valor >= 0 ? 'text-success' : 'text-danger'">R$ {{ lanc.valor | number:'1.2-2' }}</span>
+      </li>
+    </ul>
+  </div>
+</div> -->
